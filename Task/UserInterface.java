@@ -9,7 +9,9 @@ public class UserInterface {
     Scanner sc = new Scanner(System.in);
 
     public void main(){
-
+        while(true) {
+            runMainMenu();
+        }
     }
     public void runManageTasks(){
         printHeader("ManageTasks");
@@ -84,6 +86,7 @@ public class UserInterface {
                     endMenu = true;
                     break;
                 case 4:
+                    System.out.println("Shutting down, Bye till next time!");
                     System.exit(0);
                 default:
                     System.out.println("Invalid choice ; Try again");
@@ -91,16 +94,92 @@ public class UserInterface {
             }
         }
     }
-    public void runAddTask(){
+    public Task runAddTask(){
         System.out.println("Enter Task type:");
         System.out.println("1.Simple Task");
         System.out.println("2.Recurring Task");
         System.out.println("3.Project Task");
         System.out.println("4.Back to Menu");
         int taskType = sc.nextInt();
-        while (true) {
+        if (taskType == 4) {
+            return null;
         }
-
+        System.out.println("Enter Task title:");
+        String title = sc.next();
+        System.out.println("Enter Task description:");
+        String description = sc.nextLine();
+        TaskPriority taskPriority;
+        System.out.println("Enter Task priority: (Low: L, Medium: M, High: H, Urgent: U)");
+        char priority = Character.toLowerCase(sc.next().charAt(0));
+        while(true) {
+            if(priority == 'u') {
+                taskPriority = TaskPriority.Urgent;
+                break;
+            }
+            else if(priority == 'h') {
+                taskPriority = TaskPriority.High;
+                break;
+            }
+            else if(priority == 'm') {
+                taskPriority = TaskPriority.Medium;
+                break;
+            }
+            else if(priority == 'l') {
+                taskPriority = TaskPriority.Low;
+                break;
+            }
+            System.out.println("Invalid task priority; (Low: L, Medium: M, High: H, Urgent: U)");
+        }
+        int[] dueDate = new int[3];
+        LocalDate CreatedAt = LocalDate.now();
+        System.out.println("Enter Due year:");
+        while(true) {
+            int dueYear = sc.nextInt();
+            if (dueYear >= CreatedAt.getYear()) {
+                dueDate[0] = dueYear;
+                break;
+            }
+            System.out.println("Invalid due year; Try again");
+        }
+        System.out.println("Enter Due month:");
+        while(true) {
+            int dueMonth = sc.nextInt();
+            if (dueMonth >= 0 && dueMonth <= 12) {
+                if(dueDate[0] == CreatedAt.getYear() && dueMonth < CreatedAt.getMonthValue()) {
+                    System.out.println("Invalid due month; Try again");
+                    continue;
+                }
+                dueDate[1] = dueMonth;
+                break;
+            }
+            System.out.println("Invalid due month; Try again");
+        }
+        System.out.println("Enter Due date:");
+        while(true) {
+            int temp_dueDate = sc.nextInt();
+            if(temp_dueDate >= 0 && temp_dueDate <= 30) {
+                if(dueDate[1] == CreatedAt.getMonthValue() && temp_dueDate < CreatedAt.getDayOfMonth()) {
+                    System.out.println("Invalid due date; Try again");
+                    continue;
+                }
+                dueDate[2] = temp_dueDate;
+                break;
+            }
+            System.out.println("Invalid due date; Try again");
+        }
+        switch(taskType) {
+            case 1:
+                return addSimpleTask(title, description, taskPriority, dueDate, CreatedAt);
+            case 2:
+                return addRecurringTask(title, description, taskPriority, dueDate, CreatedAt);
+            case 3:
+                return addProjectTask(title, description, taskPriority, dueDate, CreatedAt);
+            default:
+                System.out.println("Invalid choice , Back to Menu");
+                break;
+        }
+        runManageTasks();
+        return null;
     }
     public void runEditTask(){
 
@@ -143,5 +222,40 @@ public class UserInterface {
             System.out.println("Invalid choice ; Enter 0 to Go back");
         }
         runManageTasks();
+    }
+    public Task addSimpleTask(String title, String description, TaskPriority priority, int[] dueDate, LocalDate CreatedAt){
+        SimpleTask simpleTask = new SimpleTask(title, description, priority, dueDate, CreatedAt);
+        TaskList taskList = new TaskList();
+        taskList.addTask(simpleTask);
+        System.out.println("Task " + simpleTask.getTitle() + " was added successfully");
+        return simpleTask;
+    }
+    public Task addRecurringTask(String title, String description, TaskPriority priority, int[] dueDate, LocalDate CreatedAt){
+        RecurringTask recurringTask = new RecurringTask(title, description, priority, dueDate, CreatedAt);
+        TaskList taskList = new TaskList();
+        taskList.addTask(recurringTask);
+        System.out.println("Task " + recurringTask.getTitle() + " was added successfully");
+        return recurringTask;
+    }
+    public Task addProjectTask(String title, String description,TaskPriority priority, int[] dueDate, LocalDate CreatedAt){
+        ProjectTask projectTask = new ProjectTask(title, description,priority, dueDate, CreatedAt);
+        while(true){
+            System.out.println("Do you want to add Tasks to " + projectTask.getTitle() + " Project? [Y/N]");
+            char choice = Character.toLowerCase(sc.next().charAt(0));
+            if(choice == 'y'){
+                Task task = runAddTask();
+                if(task == null){
+                    break;
+                }
+                projectTask.addSubTasks(task);
+                continue;
+            }
+            else if(choice == 'n'){
+                break;
+            }
+            System.out.println("Invalid choice ; Try again");
+        }
+        System.out.println("Task " + projectTask.getTitle() + " was added successfully");
+        return projectTask;
     }
 }

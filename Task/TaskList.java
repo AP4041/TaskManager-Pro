@@ -1,9 +1,10 @@
 package Task;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class TaskList {
-    public List<Task> taskList;
+    private List<Task> taskList = new ArrayList<Task>();
     public void addTask(Task task) {
         taskList.add(task);
     }
