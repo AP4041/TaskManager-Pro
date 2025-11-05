@@ -15,4 +15,7 @@ public class RecurringTask extends Task {
         System.out.println("DeadLine → " + dueDate[1] + "-" + dueDate[2] + "-" + dueDate[3]);
         System.out.println("Created at → " + createdAt);
     }
+    public String getTaskType() {
+        return "RecurringTask";
+    }
 }

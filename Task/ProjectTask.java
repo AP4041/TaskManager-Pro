@@ -11,16 +11,21 @@ public class ProjectTask extends Task {
     private List<Task> subTasks = new ArrayList<>();
     @Override
     public void displayDetails() {
-//        System.out.println("Project Task → " + title);
-//        System.out.println("Description → " + description);
-//        System.out.println("Priority → " + priority);
-//        System.out.println("DeadLine → " + dueDate[1] + "-" + dueDate[2] + "-" + dueDate[3]);
-//        System.out.println("Created at → " + createdAt);
+        System.out.println("Project Task → " + title);
+        System.out.println("Description → " + description);
+        System.out.println("Priority → " + priority);
+        System.out.println("DeadLine → " + dueDate[1] + "-" + dueDate[2] + "-" + dueDate[3]);
+        System.out.println("Created at → " + createdAt);
         System.out.println("TaskList:");
+        int counter = 1;
         for (Task task : subTasks) {
+            System.out.print(counter + ". ");
             task.displayDetails();
             System.out.println();
         }
+    }
+    public String getTaskType() {
+        return "ProjectTask";
     }
 
     public List<Task> getSubTasks() {

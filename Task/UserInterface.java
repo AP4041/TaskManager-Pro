@@ -1,7 +1,6 @@
 package Task;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Scanner;
 
@@ -101,8 +100,18 @@ public class UserInterface {
         System.out.println("3.Project Task");
         System.out.println("4.Back to Menu");
         int taskType = sc.nextInt();
-        if (taskType == 4) {
-            return null;
+        switch(taskType) {
+            case 1:
+                break;
+            case 2:
+                break;
+            case 3:
+                break;
+            case 4:
+                return null;
+            default:
+                System.out.println("Invalid choice , Back to Menu");
+                return null;
         }
         System.out.println("Enter Task title:");
         String title = sc.next();
@@ -174,15 +183,27 @@ public class UserInterface {
                 return addRecurringTask(title, description, taskPriority, dueDate, CreatedAt);
             case 3:
                 return addProjectTask(title, description, taskPriority, dueDate, CreatedAt);
-            default:
-                System.out.println("Invalid choice , Back to Menu");
-                break;
         }
         runManageTasks();
         return null;
     }
     public void runEditTask(){
-
+        printHeader("Edit Task");
+        System.out.println("Enter number of which task to edit:");
+        TaskList taskList = new TaskList();
+        int counter = 1;
+        for(Task t : taskList.getTaskList()){
+            System.out.println(counter + ". " + t.getTitle());
+        }
+        while(true) {
+            int taskId = sc.nextInt();
+            if (taskId >= 1 && taskId <= taskList.getTaskList().size()) {
+                editTask(taskList.getTaskList().get(taskId));
+                break;
+            }
+            System.out.println("Invalid task id; 1 <= ID <= " + taskList.getTaskList().size());
+        }
+        runManageTasks();
     }
     public void runViewTasksBP(){
         printHeader("Tasks by Priority");
@@ -257,5 +278,104 @@ public class UserInterface {
         }
         System.out.println("Task " + projectTask.getTitle() + " was added successfully");
         return projectTask;
+    }
+    public void editTask(Task task){
+        if(task.getTaskType().equals("ProjectTask")){
+            editProjectTask((ProjectTask) task);
+        }
+        else editTaskSR(task);
+    }
+    public void editProjectTask(ProjectTask task){
+        System.out.println("Enter Task number which you want to edit (0 for " + task.getTitle() + ")");
+        task.displayDetails();
+        while(true) {
+            int taskId = sc.nextInt();
+            if(taskId >= 0 && taskId <= task.getSubTasks().size()){
+                if(taskId == 0){
+                    editTaskSR(task);
+                    break;
+                }
+                else {
+                    if(task.getSubTasks().get(taskId - 1).getTaskType().equals("ProjectTask")){
+                        editProjectTask(task);
+                        break;
+                    }
+                    else {
+                        editTaskSR(task);
+                        break;
+                    }
+                }
+            }
+            System.out.println("Invalid task id; 0 <= ID <= " + task.getSubTasks().size());
+        }
+    }
+    public void editTaskSR(Task task){
+        System.out.println("Enter Task title:");
+        String title = sc.next();
+        System.out.println("Enter Task description:");
+        String description = sc.nextLine();
+        TaskPriority taskPriority;
+        System.out.println("Enter Task priority: (Low: L, Medium: M, High: H, Urgent: U)");
+        char priority = Character.toLowerCase(sc.next().charAt(0));
+        while(true) {
+            if(priority == 'u') {
+                taskPriority = TaskPriority.Urgent;
+                break;
+            }
+            else if(priority == 'h') {
+                taskPriority = TaskPriority.High;
+                break;
+            }
+            else if(priority == 'm') {
+                taskPriority = TaskPriority.Medium;
+                break;
+            }
+            else if(priority == 'l') {
+                taskPriority = TaskPriority.Low;
+                break;
+            }
+            System.out.println("Invalid task priority; (Low: L, Medium: M, High: H, Urgent: U)");
+        }
+        int[] dueDate = new int[3];
+        LocalDate CreatedAt = LocalDate.now();
+        System.out.println("Enter Due year:");
+        while(true) {
+            int dueYear = sc.nextInt();
+            if (dueYear >= CreatedAt.getYear()) {
+                dueDate[0] = dueYear;
+                break;
+            }
+            System.out.println("Invalid due year; Try again");
+        }
+        System.out.println("Enter Due month:");
+        while(true) {
+            int dueMonth = sc.nextInt();
+            if (dueMonth >= 0 && dueMonth <= 12) {
+                if(dueDate[0] == CreatedAt.getYear() && dueMonth < CreatedAt.getMonthValue()) {
+                    System.out.println("Invalid due month; Try again");
+                    continue;
+                }
+                dueDate[1] = dueMonth;
+                break;
+            }
+            System.out.println("Invalid due month; Try again");
+        }
+        System.out.println("Enter Due date:");
+        while(true) {
+            int temp_dueDate = sc.nextInt();
+            if(temp_dueDate >= 0 && temp_dueDate <= 30) {
+                if(dueDate[1] == CreatedAt.getMonthValue() && temp_dueDate < CreatedAt.getDayOfMonth()) {
+                    System.out.println("Invalid due date; Try again");
+                    continue;
+                }
+                dueDate[2] = temp_dueDate;
+                break;
+            }
+            System.out.println("Invalid due date; Try again");
+        }
+        task.setTitle(title);
+        task.setDescription(description);
+        task.setDueDate(dueDate);
+        task.setPriority(taskPriority);
     }
 }
