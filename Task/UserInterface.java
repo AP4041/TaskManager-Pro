@@ -45,7 +45,53 @@ public class UserInterface {
         }
     }
     public void runViewDashboard(){
-
+        TaskList taskList = new TaskList();
+        int low = 0; int medium = 0; int high = 0; int urgent = 0;
+        for(Task task : taskList.getTaskList()){
+            TaskPriority taskPriority = task.getPriority();
+            switch (taskPriority) {
+                case High:
+                    high++;
+                    continue;
+                case Medium:
+                    medium++;
+                    continue;
+                case Low:
+                    low++;
+                    continue;
+                case Urgent:
+                    urgent++;
+            }
+        }
+        int completedTasks = 0; int pendingTasks = 0; int inProgressTasks = 0;
+        for(Task task : taskList.getTaskList()){
+            TaskStatus taskStatus = task.getStatus();
+            switch (taskStatus) {
+                case Completed:
+                    completedTasks++;
+                    continue;
+                case Pending:
+                    pendingTasks++;
+                    continue;
+                case InProgress:
+                    inProgressTasks++;
+            }
+        }
+        System.out.println("Total tasks: " + taskList.getTaskList().size());
+        System.out.println("Completed tasks: " + completedTasks + "(" + (completedTasks / taskList.getTaskList().size() * 100) + "%)");
+        System.out.println("Pending tasks: " + pendingTasks);
+        System.out.println("Tasks by priority: ");
+        System.out.println("Urgent: " + urgent);
+        System.out.println("High: " + high);
+        System.out.println("Medium: " + medium);
+        System.out.println("Low: " + low);
+        System.out.println();
+        System.out.println("Upcoming deadlines: ");
+        for(Task task : taskList.getTaskList()){
+            if(checkUpDeadlines(task).charAt(0) == 'Y'){
+                System.out.println(task.getTitle() + " In " + checkUpDeadlines(task).charAt(1) + " Days.");
+            }
+        }
     }
     public void runSearchFilter(){
 
@@ -377,5 +423,22 @@ public class UserInterface {
         task.setDescription(description);
         task.setDueDate(dueDate);
         task.setPriority(taskPriority);
+    }
+    public String checkUpDeadlines(Task task){
+        int[] dueDate = task.getDueDate();
+        LocalDate now = LocalDate.now();
+        if(dueDate[0] == now.getYear()) {
+            if(dueDate[1] == now.getMonthValue()) {
+                if(dueDate[2] - now.getDayOfMonth() <= 7) {
+                    if(dueDate[2] - now.getDayOfMonth() <= 0) {
+                        return "DeadLineAlreadyPassed";
+                    }
+                    else {
+                        return "Y" + (dueDate[2] - now.getDayOfMonth());
+                    }
+                }
+            }
+        }
+        return null;
     }
 }
