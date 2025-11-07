@@ -70,7 +70,7 @@ Enter your choice:
  2. 👁️ View All Projects                     
  3. 📝 Edit Project                          
  4. 🗑️ Delete Project                        
- 5. 📋 View Project Details                  
+ 5. 📋 View Project Details
  0. ↩️ Back to Main Menu                     
 
 ```
