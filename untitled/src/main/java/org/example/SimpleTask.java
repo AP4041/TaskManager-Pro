@@ -29,11 +29,6 @@ public class SimpleTask extends Task{
 
 
 
-
-
-
-
-
     public void startTask()
     {
         if(status == TaskStatus.PENDING)

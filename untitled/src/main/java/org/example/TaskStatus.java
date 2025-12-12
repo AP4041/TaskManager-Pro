@@ -1,14 +1,7 @@
 package org.example;
 
 public enum TaskStatus {
-
-    /**
-     *
-     */
-    PENDING
-    ,
+    PENDING,
     IN_PROGRES,
-    COMPLETED;
-
-
+    COMPLETED,
 }

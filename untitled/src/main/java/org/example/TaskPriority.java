@@ -2,18 +2,7 @@ package org.example;
 
 public enum TaskPriority {
     LOW,
-
-    /
-            *
-            */
-    MEDIUM
-    ,
+    MEDIUM,
     HIGH,
-
-            /
-            *
-            */
     URGENT;
-
-
 }
